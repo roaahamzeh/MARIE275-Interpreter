@@ -24,9 +24,18 @@ def or_op(ac, x):
 def not_op(ac):
     return ~ac
 
+def read(address, memory):
+    value = memory[address]
+    if isinstance(value, tuple):
+        raise ValueError("Reading an instruction as data")
+    if value is None:
+        return 0
+    return value
+
 def execute(name, ac, address, memory):
+    name = name.lower()
     if name == "load":
-        return memory[address]
+        return read(address, memory)
     if name == "store":
         memory[address] = ac
         return ac
@@ -35,7 +44,7 @@ def execute(name, ac, address, memory):
     if name == "not":
         return not_op(ac)
 
-    x = memory[address]
+    x = read(address, memory)
     if name == "add":
         return add(ac, x)
     if name == "subt":
@@ -48,13 +57,3 @@ def execute(name, ac, address, memory):
         return and_op(ac, x)
     if name == "or":
         return or_op(ac, x)
-
-memory[4] = 5
-memory[5] = 7
-
-ac = execute("load", 0, 4, memory)
-ac = execute("add", ac, 5, memory)
-print(ac)
-execute("store", ac, 6, memory)
-print(memory[6])
-
