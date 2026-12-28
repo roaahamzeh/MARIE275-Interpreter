@@ -1,0 +1,7 @@
+/ Input: none
+Load X
+Div Y
+Output
+Halt
+X, Dec -32768
+Y, Dec -1
