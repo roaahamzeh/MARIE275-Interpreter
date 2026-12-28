@@ -6,6 +6,7 @@ It is written in Python 3.
 ## Files
 - parser.py: reads the file and loads it into memory
 - alu_275.py: arithmetic, logic, Load, Store and Clear
+- execution.py: runs the instructions one by one
 - interpreter.py: runs the program
 
 ## How to run
