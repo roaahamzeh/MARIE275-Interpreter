@@ -11,7 +11,21 @@ class ExecutionError(Exception):
         self.message = message
 
 
-def format_trace(addr: int, entry, ac: int) -> str:
+def _normalize_labels(labels) -> dict[int, str]:
+    """يدعم {addr: label} أو {label: addr} ويرجع {addr: label}."""
+    if not labels or not isinstance(labels, dict):
+        return {}
+    normalized = {}
+    for k, v in labels.items():
+        if isinstance(k, int) and isinstance(v, str):
+            normalized[k] = v
+        elif isinstance(v, int) and isinstance(k, str):
+            normalized[v] = k
+    return normalized
+
+
+def format_trace(addr: int, entry, ac: int, labels: dict[int, str] | None = None) -> str:
+    label_map = _normalize_labels(labels)
     if isinstance(entry, tuple):
         op, arg = entry
         if arg is None:
@@ -19,14 +33,16 @@ def format_trace(addr: int, entry, ac: int) -> str:
         elif op == "SKIPCOND":
             inst_str = f"Skipcond {arg:03X}"
         else:
-            inst_str = f"{op.title()} {arg:03X}"
+            target = label_map.get(arg, f"{arg:03X}")
+            inst_str = f"{op.title()} {target}"
     else:
         inst_str = str(entry)
     return f"{addr:03X} {inst_str} AC={ac}"
 
 
-def execute_program(memory, source_lines, inputs=None, trace=False, start_pc=0):
+def execute_program(memory, source_lines, inputs=None, trace=False, start_pc=0, labels=None):
     inputs = list(inputs) if inputs is not None else []
+    label_map = _normalize_labels(labels)
     input_idx = 0
     ac = 0
     pc = start_pc
@@ -100,13 +116,13 @@ def execute_program(memory, source_lines, inputs=None, trace=False, start_pc=0):
 
         elif op == "HALT":
             if trace:
-                print(format_trace(inst_addr, entry, ac), file=sys.stderr)
+                print(format_trace(inst_addr, entry, ac, label_map), file=sys.stderr)
             break
 
         else:
             raise ExecutionError(line_no, "Unknown instruction")
 
         if trace:
-            print(format_trace(inst_addr, entry, ac), file=sys.stderr)
+            print(format_trace(inst_addr, entry, ac, label_map), file=sys.stderr)
 
     return ac
