@@ -23,13 +23,14 @@ def main():
         sys.exit(1)
 
     try:
-        memory, source_lines = program[0], program[1]
+        memory, symbols, source_lines = program
 
         execute_program(
             memory,
             source_lines,
             inputs=args.input,
             trace=args.trace,
+            labels=symbols,
         )
     except Exception as e:
         msg = str(e)
